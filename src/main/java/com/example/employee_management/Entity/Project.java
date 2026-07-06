@@ -16,7 +16,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @Builder
 @AllArgsConstructor
-public class Project {
+public class Project extends BaseEntity{
     @Id
     @GeneratedValue
     private UUID id;
@@ -37,7 +37,4 @@ public class Project {
 
     @Column(name = "is_deleted")
     private boolean isDeleted = false;
-
-    @Column(name = "created_at", updatable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
 }

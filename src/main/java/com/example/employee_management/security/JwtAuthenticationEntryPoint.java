@@ -1,4 +1,4 @@
-package com.example.employee_management.Config;
+package com.example.employee_management.security;
 
 import com.example.employee_management.DTO.Response.ApiResponse;
 import com.example.employee_management.Enum.ErrorCode;

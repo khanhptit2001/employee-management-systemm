@@ -15,8 +15,5 @@ import java.util.UUID;
 public class UserResponseBase {
     @NotNull
     private UUID userId;
-    @NotNull
-    private String displayName;
-
     private String avatar;
 }

@@ -2,6 +2,7 @@ package com.example.employee_management.Exception;
 
 import com.example.employee_management.DTO.Response.ApiResponse;
 import com.example.employee_management.Enum.ErrorCode;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -10,9 +11,11 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
     @ExceptionHandler(value = RuntimeException.class)
     ResponseEntity<ApiResponse> handlingRuntimeException(RuntimeException exception) {
+        log.error("Hệ thống gặp lỗi RuntimeException: ", exception);
         return ResponseEntity.badRequest()
                 .body(ApiResponse
                         .builder()
@@ -34,11 +37,19 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(value = HttpMessageNotReadableException.class)
     ResponseEntity<ApiResponse> handleIvalidFormat(HttpMessageNotReadableException ex) {
-            return ResponseEntity.status(ErrorCode.INVALID_UUID.getStatusCode())
-                    .body(ApiResponse.builder()
-                            .code(ErrorCode.INVALID_UUID.getCode())
-                            .message(ErrorCode.INVALID_UUID.getMessage())
-                            .build());
+        String message = ex.getMostSpecificCause() != null
+                ? ex.getMostSpecificCause().getMessage()
+                : ex.getMessage();
+
+        if (message == null || message.isBlank()) {
+            message = "JSON khong hop le";
+        }
+
+        return ResponseEntity.badRequest()
+                .body(ApiResponse.builder()
+                        .code(ErrorCode.INVALID_KEY.getCode())
+                        .message(message)
+                        .build());
     }
 
 

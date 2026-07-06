@@ -18,7 +18,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @Builder
 @AllArgsConstructor
-public class DailySubmit {
+public class DailySubmit extends BaseEntity{
     @Id
     @GeneratedValue
     private UUID id;
@@ -52,17 +52,9 @@ public class DailySubmit {
     @Column(name = "work_type", nullable = false, length = 20)
     private WorkType workType = WorkType.NORMAL;
 
+    @Enumerated(EnumType.STRING)
+    private SubmitStatus status = SubmitStatus.NEW;
+
     @Column(name = "is_deleted")
     private boolean isDeleted = false;
-
-    @Column(name = "updated_at")
-    private LocalDateTime updatedAt = LocalDateTime.now();
-
-    @Column(name = "created_at", updatable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
-
-    @PreUpdate
-    protected void onUpdate() {
-        this.updatedAt = LocalDateTime.now();
-    }
 }

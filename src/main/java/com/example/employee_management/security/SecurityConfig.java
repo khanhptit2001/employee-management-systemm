@@ -1,4 +1,4 @@
-package com.example.employee_management.Config;
+package com.example.employee_management.security;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -48,6 +48,8 @@ public class SecurityConfig {
                                 "/swagger-resources/**",
                                 "/webjars/**"
                         ).permitAll()
+//                        PHÂN QUYỀN CHO CÁC API HỆ THỐNG / BẢO MẬT (Chỉ ADMIN)
+                        .requestMatchers("/api/v1/roles/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
@@ -62,7 +64,7 @@ public class SecurityConfig {
     @Bean
     JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtGrantedAuthoritiesConverter jwtGrantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
-        jwtGrantedAuthoritiesConverter.setAuthorityPrefix("ROLE_");
+        jwtGrantedAuthoritiesConverter.setAuthorityPrefix("");
         JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
         jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(jwtGrantedAuthoritiesConverter);
         return jwtAuthenticationConverter;
@@ -84,10 +86,9 @@ public class SecurityConfig {
         // Dùng setAllowedOriginPatterns thay vì setAllowedOrigins
         // để hỗ trợ wildcard (*) kết hợp với allowCredentials = true
         configuration.setAllowedOriginPatterns(Arrays.asList(
-                "http://localhost:3000",
+                "http://localhost:3001",
                 "http://localhost:5173",
                 "http://localhost:8080",
-                "https://fakebook-trend.vercel.app",
                 "https://*.vercel.app"   // cover tất cả preview URL của Vercel
         ));
 

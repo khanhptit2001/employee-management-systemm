@@ -5,6 +5,6 @@ import org.springframework.http.ResponseEntity;
 
 public abstract class BaseFacade {
     protected ResponseEntity<?> success(Object response) {
-        return ResponseEntity.ok(ApiResponse.success(response));
+        return ResponseEntity.ok(ApiResponse.success(200,response, "Success"));
     }
 }

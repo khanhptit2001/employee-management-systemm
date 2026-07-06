@@ -14,11 +14,12 @@ import java.util.List;
 
 @Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface UserMapper {
-    @Mapping(target = "role", ignore = true)
+//    @Mapping(target = "role", ignore = true)
     @Mapping(target = "password", ignore = true) // Sẽ mã hóa mật khẩu riêng ở Service để bảo mật
     User toEntity(UserCreationRequest request);
 
     @Mapping(source = "id", target = "userId")
+//    @Mapping(source = "role.name", target = "role")
     UserDetailResponse toUserDetailResponse(User user);
 
     @Mapping(source = "id", target = "userId")

@@ -1,9 +1,11 @@
 package com.example.employee_management.Service;
 
+import com.example.employee_management.DTO.Request.AssignRolesRequest;
 import com.example.employee_management.DTO.Request.UserCreationRequest;
 import com.example.employee_management.DTO.Request.UserUpdateRequest;
 import com.example.employee_management.DTO.Response.UserDetailResponse;
 import com.example.employee_management.DTO.Response.UserResponseBase;
+import com.example.employee_management.DTO.Response.UserRoleDetailResponse;
 import com.example.employee_management.Entity.User;
 
 import java.util.List;
@@ -25,4 +27,6 @@ public interface UserService {
     UserResponseBase searchUser(String email);
 
     Optional<User> findById(UUID userId);
+
+    UserRoleDetailResponse assignRolesToUser(AssignRolesRequest request);
 }

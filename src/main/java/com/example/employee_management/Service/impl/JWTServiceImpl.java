@@ -1,36 +1,46 @@
 package com.example.employee_management.Service.impl;
 
+import com.example.employee_management.Entity.RolePermission;
 import com.example.employee_management.Entity.User;
+import com.example.employee_management.Entity.UserRole;
 import com.example.employee_management.Enum.ErrorCode;
 import com.example.employee_management.Exception.AppException;
 import com.example.employee_management.Repository.InvalidatedTokenRepository;
+import com.example.employee_management.Repository.RolePermissionRepository;
+import com.example.employee_management.Repository.UserRoleRepository;
 import com.example.employee_management.Service.JWTService;
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jose.crypto.MACVerifier;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import java.text.ParseException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class JWTServiceImpl implements JWTService {
     @Value("${jwt.signer_key}")
     private String SIGNER_KEY;
 
-    @Autowired
-    private  InvalidatedTokenRepository invalidatedTokenRepository;
+    private final InvalidatedTokenRepository invalidatedTokenRepository;
+    private final UserRoleRepository  userRoleRepository;
+    private final RolePermissionRepository rolePermissionRepository;
 
     @Override
     public String  takeToken() {
@@ -53,9 +63,8 @@ public class JWTServiceImpl implements JWTService {
                         Instant.now().plus(1000, ChronoUnit.HOURS).toEpochMilli()
                 ))
                 .jwtID(UUID.randomUUID().toString())
-                .claim("scope", user.getRole().getName())
+                .claim("scope", buildScope(user))
                 .build();
-
         Payload payload = new Payload(jwtClaimsSet.toJSONObject());
         JWSObject jwsObject = new JWSObject(jwsHeader, payload);
         try{
@@ -79,5 +88,22 @@ public class JWTServiceImpl implements JWTService {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
         return signedJWT;
+    }
+
+    private List<String> buildScope(User user) {
+        List<String> scope = new ArrayList<>();
+        List<UserRole>  userRoles =userRoleRepository.findAllByUserId(user.getId());
+        if(!CollectionUtils.isEmpty(userRoles)) {
+            userRoles.forEach(userRole -> {
+                scope.add("ROLE_" + userRole.getRole().getName());
+                List<RolePermission> rolePermissionList = rolePermissionRepository.findAllByRoleId(userRole.getRole().getId());
+                if(!CollectionUtils.isEmpty(rolePermissionList)) {
+                    rolePermissionList.forEach(rolePermission -> {
+                       scope.add(rolePermission.getPermission().getName());
+                    });
+                }
+            });
+        }
+        return scope;
     }
 }

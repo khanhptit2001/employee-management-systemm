@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres
+    username: postgres.qlbxomdatazqthhgdssp
+    password: Aiden@123**
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      keepalive-time: 30000
+      max-lifetime: 1800000
+
+# Tài khoản admin dùng để test ở local
+username_admin: admin
+password_admin: admin123
+email_admin: admin@gmail.com
+
+jwt:
+  signer_key: KlcoCOxeKWejc3O73XYaaZQgYT1J2Ia3EmM3IXavBJGW6Gq9mcqEIfkKsB/yuC1R
+  valid-duration: 3600
+  refreshable-duration: 86400

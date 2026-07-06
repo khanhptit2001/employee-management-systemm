@@ -1,12 +1,7 @@
 spring:
-  datasource:
-    url: jdbc:postgresql://aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres
-    username: postgres.qlbxomdatazqthhgdssp
-    password: Aiden@123**
-    driver-class-name: org.postgresql.Driver
-    hikari:
-      keepalive-time: 30000
-      max-lifetime: 1800000
+  profiles:
+    # Kích hoạt profile 'prod' (hoặc 'dev' tùy bạn) khi chạy ở local
+    active: prod
 
   jpa:
     hibernate:
@@ -19,17 +14,7 @@ spring:
 server:
   port: 8080
 
-jwt:
-  signer_key: KlcoCOxeKWejc3O73XYaaZQgYT1J2Ia3EmM3IXavBJGW6Gq9mcqEIfkKsB/yuC1R
-  valid-duration: 3600
-  refreshable-duration: 86400
-
-username_admin: admin
-password_admin: admin123
-email_admin: admin@gmail.com
-
 logging:
   level:
     root: INFO
-    com.example.todoApp.service: DEBUG
-    org.springframework.messaging.simp: DEBUG
+    com.example.employee_management: DEBUG # Sửa lại theo package dự án của bạn nếu cần

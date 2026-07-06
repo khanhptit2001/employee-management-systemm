@@ -17,7 +17,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class InvalidatedToken {
+public class InvalidatedToken extends BaseEntity{
     @Id
     private String id;
 

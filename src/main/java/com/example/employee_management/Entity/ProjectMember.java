@@ -14,7 +14,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @Builder
 @AllArgsConstructor
-public class ProjectMember {
+public class ProjectMember extends BaseEntity{
     @Id
     @GeneratedValue
     private UUID id;
@@ -29,7 +29,4 @@ public class ProjectMember {
 
     @Column(name = "role_in_project")
     private String roleInProject;
-
-    @Column(name = "joined_at", updatable = false)
-    private LocalDateTime joinedAt = LocalDateTime.now();
 }

@@ -3,7 +3,6 @@ package com.example.employee_management.Controller;
 import com.example.employee_management.DTO.Request.AuthenticationRequest;
 import com.example.employee_management.DTO.Request.UserCreationRequest;
 import com.example.employee_management.DTO.Response.ApiResponse;
-import com.example.employee_management.DTO.Response.AuthenticationResponse;
 import com.example.employee_management.DTO.Response.UserDetailResponse;
 import com.example.employee_management.Facade.AuthFacadeService;
 import com.nimbusds.jose.JOSEException;
@@ -29,18 +28,14 @@ public class AuthController {
             description = "Dang ky tai khoan moi va tu dong dang nhap"
     )
     @PostMapping("/register")
-    public ApiResponse<AuthenticationResponse> register(@Valid @RequestBody UserCreationRequest request) {
-        return ApiResponse.<AuthenticationResponse>builder()
-                .code(1000)
-                .message("Dang ky thanh cong!")
-                .result(authFacadeService.register(request))
-                .build();
+    public ResponseEntity<ApiResponse<?>> register(@Valid @RequestBody UserCreationRequest request) {
+        return ResponseEntity.ok(ApiResponse.success(200, authFacadeService.register(request), "Dang ky thanh cong!"));
     }
 
     @SecurityRequirement(name = "bearerAuth")
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<?>> login(@Valid @RequestBody AuthenticationRequest request) {
-        return ResponseEntity.ok(ApiResponse.success(authFacadeService.login(request)));
+        return ResponseEntity.ok(ApiResponse.success(200, authFacadeService.login(request), "Dang nhap thanh cong!"));
     }
 
     @SecurityRequirement(name = "bearerAuth")

@@ -13,7 +13,5 @@ import java.time.LocalDateTime;
 @SuperBuilder
 public class UserDetailResponse extends UserResponseBase{
     private String email;
-    //    private String role;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    private String role;
 }

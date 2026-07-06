@@ -14,10 +14,10 @@ public class ApiResponse<T> {
     private String message;
     private T result;
 
-    public static ApiResponse<?> success(Object response) {
+    public static ApiResponse<?> success(int code, Object response, String message) {
         return ApiResponse.builder()
-                .code(200)
-                .message("Success")
+                .code(code)
+                .message(message)
                 .result(response)
                 .build();
     }

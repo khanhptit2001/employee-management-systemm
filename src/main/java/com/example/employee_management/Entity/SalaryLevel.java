@@ -15,7 +15,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @Builder
 @AllArgsConstructor
-public class SalaryLevel {
+public class SalaryLevel extends BaseEntity{
     @Id
     @GeneratedValue
     private UUID id;
@@ -33,7 +33,4 @@ public class SalaryLevel {
 
     @Column(name = "is_deleted")
     private boolean isDeleted = false;
-
-    @Column(name = "created_at", updatable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
 }

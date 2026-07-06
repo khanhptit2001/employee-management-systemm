@@ -13,7 +13,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Task {
+public class Task extends BaseEntity{
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -24,8 +24,5 @@ public class Task {
     private String taskName; // Coding, Bug Fixing, Meeting...
 
     @Column(name = "is_active", nullable = false)
-    private boolean isActive = true;
-
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private Boolean active = true;
 }
