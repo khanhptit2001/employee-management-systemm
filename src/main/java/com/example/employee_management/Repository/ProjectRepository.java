@@ -23,6 +23,10 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
 
     Page<Project> findByProjectNameContainingIgnoreCaseAndIsDeletedFalse(String projectName, Pageable pageable);
 
+    Page<Project> findByIdInAndIsDeletedFalse(List<UUID> ids, Pageable pageable);
+
+    Page<Project> findByIdInAndProjectNameContainingIgnoreCaseAndIsDeletedFalse(List<UUID> ids, String projectName, Pageable pageable);
+
     List<Project> findByProjectNameContainingIgnoreCaseAndIsDeletedFalse(String projectName);
 
     boolean existsByProjectName(String projectName);

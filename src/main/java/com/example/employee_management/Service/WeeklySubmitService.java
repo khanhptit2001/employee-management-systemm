@@ -1,5 +1,6 @@
 package com.example.employee_management.Service;
 
+import com.example.employee_management.DTO.Request.WeeklyRemindRequest;
 import com.example.employee_management.DTO.Request.WeeklySubmitRequest;
 import com.example.employee_management.DTO.Request.WeeklySubmitUpdateRequest;
 import com.example.employee_management.DTO.Request.WeeklySubmitRejectRequest;
@@ -16,4 +17,5 @@ public interface WeeklySubmitService {
     WeeklySubmitResponse deleteWeeklySubmit(UUID id);
     WeeklySubmitResponse approveWeeklySubmit(UUID id);
     WeeklySubmitResponse rejectWeeklySubmit(UUID id, WeeklySubmitRejectRequest request);
+    void remindWeeklySubmit(WeeklyRemindRequest request);
 }

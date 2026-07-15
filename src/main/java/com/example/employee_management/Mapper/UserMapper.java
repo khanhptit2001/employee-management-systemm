@@ -19,7 +19,7 @@ public interface UserMapper {
     User toEntity(UserCreationRequest request);
 
     @Mapping(source = "id", target = "userId")
-//    @Mapping(source = "role.name", target = "role")
+//    @Mapping(source = "role.name", target = "roleName")
     UserDetailResponse toUserDetailResponse(User user);
 
     @Mapping(source = "id", target = "userId")

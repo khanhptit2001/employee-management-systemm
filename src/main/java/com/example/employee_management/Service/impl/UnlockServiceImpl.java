@@ -4,7 +4,9 @@ import com.example.employee_management.DTO.Request.UnlockRequestCreationRequest;
 import com.example.employee_management.DTO.Request.UnlockRequestApprovalRequest;
 import com.example.employee_management.DTO.Response.PagedResponse;
 import com.example.employee_management.DTO.Response.UnlockRequestResponse;
+import com.example.employee_management.Entity.Fine;
 import com.example.employee_management.Enum.ErrorCode;
+import com.example.employee_management.Enum.FineStatus;
 import com.example.employee_management.Enum.SubmitStatus;
 import com.example.employee_management.Enum.UnlockStatus;
 import com.example.employee_management.Entity.UnlockRequest;
@@ -12,6 +14,7 @@ import com.example.employee_management.Entity.User;
 import com.example.employee_management.Entity.WeeklySubmit;
 import com.example.employee_management.Exception.AppException;
 import com.example.employee_management.Mapper.UnlockRequestMapper;
+import com.example.employee_management.Repository.FineRepository;
 import com.example.employee_management.Repository.UnlockRequestRepository;
 import com.example.employee_management.Repository.UserRepository;
 import com.example.employee_management.Repository.WeeklySubmitRepository;
@@ -40,7 +43,7 @@ public class UnlockServiceImpl implements UnlockService {
     private final UnlockRequestMapper unlockRequestMapper;
     private final UserRepository userRepository;
     private final WeeklySubmitRepository weeklySubmitRepository;
-
+    private final FineRepository fineRepository;
     @Override
     public PagedResponse<UnlockRequestResponse> getAllUnlockRequests(int page, int size, String sortBy, String sortDir) {
         Sort sort = sortDir.equalsIgnoreCase(Sort.Direction.ASC.name()) ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
@@ -136,7 +139,7 @@ public class UnlockServiceImpl implements UnlockService {
         if (authentication == null || authentication.getName() == null) {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
-        User approver = userRepository.findByUsername(authentication.getName())
+        User approver = userRepository.findById(UUID.fromString(authentication.getName()))
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
 
         if (request.getApproved()) {
@@ -155,6 +158,16 @@ public class UnlockServiceImpl implements UnlockService {
         weeklySubmit.setStatus(SubmitStatus.NEW);
         weeklySubmitRepository.save(weeklySubmit);
         unlockRequest.setWeeklySubmit(weeklySubmit);
+        // them ban ghi phat de cuoi thang tru luong
+        BigDecimal fineAmount = new BigDecimal("50000");
+        Fine fine = Fine.builder()
+                .employee(unlockRequest.getEmployee())
+                .unlockRequest(unlockRequest)
+                .amount(fineAmount)
+                .reason("Phạt nộp muộn Timesheet tuần từ ngày " + unlockRequest.getWeeklySubmit().getStartDate())
+                .status(FineStatus.UNPAID)
+                .build();
+        fineRepository.save(fine);
         return convertToResponse(unlockRequestRepository.save(unlockRequest));
     }
 

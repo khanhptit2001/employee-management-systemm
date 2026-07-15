@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.Map;
@@ -52,7 +53,7 @@ public class DailySubmitServiceImpl implements DailySubmitService {
         }
         BigDecimal loggedHours = dailySubmitRepository.getHoursWorkedByEmployeeIdAndDate(request.getEmployeeId(), request.getDate());
         loggedHours = (loggedHours != null) ? loggedHours : BigDecimal.ZERO;
-        if (loggedHours.add(request.getHoursWorked()).compareTo(MAX_HOURS_PER_DAY) == 0) {
+        if (loggedHours.add(request.getHoursWorked()).compareTo(MAX_HOURS_PER_DAY) > 0) {
             throw new AppException(ErrorCode.HOURS_EXCEEDED);
         }
 
@@ -74,7 +75,7 @@ public class DailySubmitServiceImpl implements DailySubmitService {
 
         // check nghiep vu
         if(LocalDate.now().isAfter(weeklySubmit.getEndDate())) {
-            boolean hasValidKey = unlockRequestRepository.hasValidUnlockKey(request.getEmployeeId(), weeklySubmit.getId(), LocalDate.now().atStartOfDay());
+            boolean hasValidKey = unlockRequestRepository.hasValidUnlockKey(request.getEmployeeId(), weeklySubmit.getId(), LocalDateTime.now());
             if (!hasValidKey) {
                 throw new AppException(ErrorCode.UNLOCK_KEY_NOT_FOUND);
             }
@@ -93,7 +94,7 @@ public class DailySubmitServiceImpl implements DailySubmitService {
                 .build();
         dailySubmitRepository.save(dailySubmit);
         // cap nhat so gio
-        weeklySubmit.setTotalHours(weeklySubmit.getTotalHours().add(request.getHoursWorked()));
+//        weeklySubmit.setTotalHours(weeklySubmit.getTotalHours().add(request.getHoursWorked()));
         weeklySubmitRepository.save(weeklySubmit);
 
         // mapper
@@ -128,7 +129,8 @@ public class DailySubmitServiceImpl implements DailySubmitService {
                         Collectors.reducing(BigDecimal.ZERO, DailySubmit::getHoursWorked, BigDecimal::add)
                 ));
         // tinh tong gio ca tuan
-        BigDecimal totalHours = dailySubmitList.stream().map(DailySubmit::getHoursWorked)
+        BigDecimal totalHours = dailySubmitList.stream()
+                .map(DailySubmit::getHoursWorked)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         // add status weekly
         SubmitStatus status = weeklySubmitRepository.findByEmployeeIdAndStartDate(UUID.fromString(userId), startDate)
@@ -161,7 +163,7 @@ public class DailySubmitServiceImpl implements DailySubmitService {
         WeeklySubmit weeklySubmit = weeklySubmitRepository.findByDateAndEmployeeId(dailySubmitExist.getDate(), employee.getId())
                 .orElseThrow(() -> new AppException(ErrorCode.WEEKLY_SUBMIT_NOT_FOUND));
         if (LocalDate.now().isAfter(weeklySubmit.getEndDate())) {
-            boolean hasValidKey = unlockRequestRepository.hasValidUnlockKey(request.getEmployeeId(), weeklySubmit.getId(), LocalDate.now().atStartOfDay());
+            boolean hasValidKey = unlockRequestRepository.hasValidUnlockKey(request.getEmployeeId(), weeklySubmit.getId(), LocalDateTime.now());
             if (!hasValidKey) {
                 throw new AppException(ErrorCode.UNLOCK_KEY_NOT_FOUND);
             }

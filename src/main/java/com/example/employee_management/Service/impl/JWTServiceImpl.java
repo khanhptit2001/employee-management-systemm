@@ -35,8 +35,11 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class JWTServiceImpl implements JWTService {
-    @Value("${jwt.signer_key}")
-    private String SIGNER_KEY;
+    @Value("${jwt.access_signer_key}")
+    private String ACCESS_SIGNER_KEY;
+
+    @Value("${jwt.refresh_signer_key}")
+    private String REFRESH_SIGNER_KEY;
 
     private final InvalidatedTokenRepository invalidatedTokenRepository;
     private final UserRoleRepository  userRoleRepository;
@@ -53,14 +56,15 @@ public class JWTServiceImpl implements JWTService {
         return jwtToken;
     }
     @Override
-    public  String generateToken(User user) {
+    public  String generateAccessToken(User user) {
         JWSHeader jwsHeader = new JWSHeader(JWSAlgorithm.HS512);
         JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
                 .subject(String.valueOf(user.getId()))
                 .issuer("WinDra")
+                .claim("tokenType", "ACCESS")
                 .issueTime(new Date())
                 .expirationTime(new Date(
-                        Instant.now().plus(1000, ChronoUnit.HOURS).toEpochMilli()
+                        Instant.now().plus(1, ChronoUnit.DAYS).toEpochMilli()
                 ))
                 .jwtID(UUID.randomUUID().toString())
                 .claim("scope", buildScope(user))
@@ -68,7 +72,31 @@ public class JWTServiceImpl implements JWTService {
         Payload payload = new Payload(jwtClaimsSet.toJSONObject());
         JWSObject jwsObject = new JWSObject(jwsHeader, payload);
         try{
-            jwsObject.sign(new MACSigner(SIGNER_KEY.getBytes()));
+            jwsObject.sign(new MACSigner(ACCESS_SIGNER_KEY.getBytes()));
+            return jwsObject.serialize();
+        } catch (JOSEException e) {
+            log.error("Khong the tao token", e);
+            throw  new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public  String generateRefreshToken(User user) {
+        JWSHeader jwsHeader = new JWSHeader(JWSAlgorithm.HS512);
+        JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
+                .subject(String.valueOf(user.getId()))
+                .issuer("WinDra")
+                .claim("tokenType", "REFRESH")
+                .issueTime(new Date())
+                .expirationTime(new Date(
+                        Instant.now().plus(30, ChronoUnit.DAYS).toEpochMilli()
+                ))
+                .jwtID(UUID.randomUUID().toString())
+                .build();
+        Payload payload = new Payload(jwtClaimsSet.toJSONObject());
+        JWSObject jwsObject = new JWSObject(jwsHeader, payload);
+        try{
+            jwsObject.sign(new MACSigner(REFRESH_SIGNER_KEY.getBytes()));
             return jwsObject.serialize();
         } catch (JOSEException e) {
             log.error("Khong the tao token", e);
@@ -76,18 +104,45 @@ public class JWTServiceImpl implements JWTService {
         }
     }
     @Override
-    public  SignedJWT verifyToken(String token) throws ParseException, JOSEException {
-        JWSVerifier jwsVerifier = new MACVerifier(SIGNER_KEY);
-        SignedJWT signedJWT = SignedJWT.parse(token);
+    public  SignedJWT verifyAccessToken(String token) throws ParseException, JOSEException {
+        return verifyToken(token, ACCESS_SIGNER_KEY);
+    }
 
-        Date expiration = signedJWT.getJWTClaimsSet().getExpirationTime();
-        boolean verifired = signedJWT.verify(jwsVerifier);
-
-        if (!(verifired && expiration.after(new Date()))
-                || (invalidatedTokenRepository.existsById(signedJWT.getJWTClaimsSet().getJWTID()))) {
-            throw new AppException(ErrorCode.UNAUTHENTICATED);
+    @Override
+    public SignedJWT verifyRefreshToken(String token) throws ParseException, JOSEException {
+        try {
+            return verifyToken(token, REFRESH_SIGNER_KEY);
+        } catch (AppException ex) {
+            if (ex.getErrorCode() == ErrorCode.TOKEN_EXPIRED) {
+                throw ex;
+            }
+            SignedJWT signedJWT = verifyToken(token, ACCESS_SIGNER_KEY);
+            String tokenType = signedJWT.getJWTClaimsSet().getStringClaim("tokenType");
+            if (!"REFRESH".equals(tokenType)) {
+                throw ex;
+            }
+            return signedJWT;
         }
-        return signedJWT;
+    }
+
+    private SignedJWT verifyToken(String token, String signerKey) throws ParseException, JOSEException {
+        try {
+            JWSVerifier jwsVerifier = new MACVerifier(signerKey);
+            SignedJWT signedJWT = SignedJWT.parse(token);
+
+            Date expiration = signedJWT.getJWTClaimsSet().getExpirationTime();
+            if (expiration != null && !expiration.after(new Date())) {
+                throw new AppException(ErrorCode.TOKEN_EXPIRED);
+            }
+
+            boolean verifired = signedJWT.verify(jwsVerifier);
+            if (!verifired || invalidatedTokenRepository.existsById(signedJWT.getJWTClaimsSet().getJWTID())) {
+                throw new AppException(ErrorCode.TOKEN_INVALID);
+            }
+            return signedJWT;
+        } catch (ParseException | JOSEException e) {
+            throw new AppException(ErrorCode.TOKEN_INVALID);
+        }
     }
 
     private List<String> buildScope(User user) {

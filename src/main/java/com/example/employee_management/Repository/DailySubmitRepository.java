@@ -1,6 +1,7 @@
 package com.example.employee_management.Repository;
 
 import com.example.employee_management.Entity.DailySubmit;
+import com.example.employee_management.Enum.SubmitStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -8,9 +9,9 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Repository
 public interface DailySubmitRepository extends JpaRepository<DailySubmit, UUID> {
@@ -22,6 +23,9 @@ public interface DailySubmitRepository extends JpaRepository<DailySubmit, UUID> 
     Optional<DailySubmit> findByIdAndIsDeletedFalse(UUID id);
 
     @Query("SELECT d FROM DailySubmit d " +
+            "LEFT JOIN FETCH d.employee " +
+            "LEFT JOIN FETCH d.project " +
+            "LEFT JOIN FETCH d.task " +
             "WHERE d.employee.id = :employeeId " +
             "AND d.date BETWEEN :startDate AND :endDate " +
             "AND d.isDeleted = false")
@@ -29,6 +33,13 @@ public interface DailySubmitRepository extends JpaRepository<DailySubmit, UUID> 
             @Param("employeeId") UUID employeeId,
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate
+    );
+
+    List<DailySubmit> findByEmployeeIdAndStatusAndDateBetweenAndIsDeletedFalse(
+            UUID employeeId,
+            SubmitStatus status,
+            LocalDate startDate,
+            LocalDate endDate
     );
 }
 

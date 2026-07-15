@@ -18,3 +18,4 @@ logging:
   level:
     root: INFO
     com.example.employee_management: DEBUG # Sửa lại theo package dự án của bạn nếu cần
+

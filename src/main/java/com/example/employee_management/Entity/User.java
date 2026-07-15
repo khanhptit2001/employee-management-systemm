@@ -37,6 +37,8 @@ public class User extends BaseEntity{
 
     private String phone;
 
+    private String avatar;
+
     @Enumerated(EnumType.STRING)
     private UserStatus status = UserStatus.Active;
 

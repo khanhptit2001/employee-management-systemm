@@ -7,6 +7,18 @@ spring:
     hikari:
       keepalive-time: 30000
       max-lifetime: 1800000
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${GMAIL_USERNAME}
+    password: ${GMAIL_PASSWORD}
+
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
 
 # Tài khoản admin dùng để test ở local
 username_admin: ${ADMIN_USERNAME}
@@ -14,6 +26,7 @@ password_admin: ${ADMIN_PASSWORD}
 email_admin: ${ADMIN_EMAIL}
 
 jwt:
-  signer_key: ${JWT_SIGNER_KEY}
+  access_signer_key: ${JWT_ACCESS_SIGNER_KEY:${JWT_SIGNER_KEY}}
+  refresh_signer_key: ${JWT_REFRESH_SIGNER_KEY:${JWT_SIGNER_KEY}}
   valid-duration: ${JWT_VALID_DURATION}
   refreshable-duration: ${JWT_REFRESH_DURATION}

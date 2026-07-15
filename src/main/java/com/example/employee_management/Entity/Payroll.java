@@ -1,11 +1,22 @@
 package com.example.employee_management.Entity;
 
 import com.example.employee_management.Enum.PayrollStatus;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Builder.Default;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -16,7 +27,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @Builder
 @AllArgsConstructor
-public class Payroll extends BaseEntity{
+public class Payroll extends BaseEntity {
     @Id
     @GeneratedValue
     private UUID id;
@@ -41,15 +52,24 @@ public class Payroll extends BaseEntity{
     private BigDecimal baseSalaryAtTime;
 
     @Column(name = "gross_salary", nullable = false, precision = 15, scale = 2)
-    private BigDecimal gross_salary;
+    private BigDecimal grossSalary;
+
+    @Column(name = "total_fines", precision = 15, scale = 2)
+    @Default
+    private BigDecimal totalFines = BigDecimal.ZERO;
+
+    @Column(name = "net_salary", precision = 15, scale = 2)
+    private BigDecimal netSalary;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "payment_status")
+    @Default
     private PayrollStatus paymentStatus = PayrollStatus.Unpaid;
 
     @Column(name = "paid_at")
     private LocalDateTime paidAt;
 
     @Column(name = "is_deleted")
+    @Default
     private boolean isDeleted = false;
 }

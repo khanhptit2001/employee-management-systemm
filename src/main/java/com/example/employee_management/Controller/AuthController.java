@@ -1,14 +1,19 @@
 package com.example.employee_management.Controller;
 
 import com.example.employee_management.DTO.Request.AuthenticationRequest;
+import com.example.employee_management.DTO.Request.RefreshTokenRequest;
 import com.example.employee_management.DTO.Request.UserCreationRequest;
 import com.example.employee_management.DTO.Response.ApiResponse;
+import com.example.employee_management.DTO.Response.RefreshTokenResponse;
 import com.example.employee_management.DTO.Response.UserDetailResponse;
+import com.example.employee_management.Enum.ErrorCode;
+import com.example.employee_management.Exception.AppException;
 import com.example.employee_management.Facade.AuthFacadeService;
 import com.nimbusds.jose.JOSEException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -28,20 +33,30 @@ public class AuthController {
             description = "Dang ky tai khoan moi va tu dong dang nhap"
     )
     @PostMapping("/register")
-    public ResponseEntity<ApiResponse<?>> register(@Valid @RequestBody UserCreationRequest request) {
-        return ResponseEntity.ok(ApiResponse.success(200, authFacadeService.register(request), "Dang ky thanh cong!"));
+    public ResponseEntity<ApiResponse<?>> register(@Valid @RequestBody UserCreationRequest request, HttpServletResponse response) {
+        return ResponseEntity.ok(ApiResponse.success(200, authFacadeService.register(request, response), "Dang ky thanh cong!"));
     }
 
     @SecurityRequirement(name = "bearerAuth")
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<?>> login(@Valid @RequestBody AuthenticationRequest request) {
-        return ResponseEntity.ok(ApiResponse.success(200, authFacadeService.login(request), "Dang nhap thanh cong!"));
+    public ResponseEntity<ApiResponse<?>> login(@Valid @RequestBody AuthenticationRequest request, HttpServletResponse response) {
+        return ResponseEntity.ok(ApiResponse.success(200, authFacadeService.login(request, response), "Dang nhap thanh cong!"));
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<ApiResponse<?>> refreshToken(
+            @CookieValue(name = "refreshToken", required = false) String refreshToken,
+            HttpServletResponse httpResponse
+    ) throws ParseException, JOSEException {
+        RefreshTokenResponse response = authFacadeService.refreshToken(refreshToken);
+        return ResponseEntity.ok(ApiResponse.success(200, response, "Cap nhat access token thanh cong!"));
     }
 
     @SecurityRequirement(name = "bearerAuth")
     @PostMapping("/logout")
-    public ApiResponse<Void> logout() throws ParseException, JOSEException {
-        authFacadeService.logout();
+    public ApiResponse<Void> logout(@CookieValue(name = "refreshToken", required = false) String refreshToken,
+                                    HttpServletResponse httpResponse) throws ParseException, JOSEException {
+        authFacadeService.logout(refreshToken, httpResponse);
         return ApiResponse.<Void>builder()
                 .code(1000)
                 .message("Logout thanh cong!")

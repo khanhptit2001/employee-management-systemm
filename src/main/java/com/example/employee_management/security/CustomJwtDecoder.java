@@ -26,28 +26,29 @@ public class CustomJwtDecoder implements JwtDecoder {
     @Autowired
     private InvalidatedTokenRepository invalidatedTokenRepository;
 
-    @Value("${jwt.signer_key}")
-    private String SIGNER_KEY;
+    @Value("${jwt.access_signer_key}")
+    private String ACCESS_SIGNER_KEY;
 
     @Override
     public Jwt decode(String token) throws JwtException {
         try{
-            //Xac thuc
-            JWSVerifier verifier = new MACVerifier(SIGNER_KEY);
+            JWSVerifier verifier = new MACVerifier(ACCESS_SIGNER_KEY);
             SignedJWT signedJWT = SignedJWT.parse(token);
 
             Date expiration = signedJWT.getJWTClaimsSet().getExpirationTime();
-            boolean verified = signedJWT.verify(verifier);
+            if (expiration != null && !expiration.after(new Date())) {
+                throw new JwtException("TOKEN_EXPIRED");
+            }
 
-            if (!(verified && expiration.after(new Date()))
-                    || (invalidatedTokenRepository.existsById(signedJWT.getJWTClaimsSet().getJWTID().toString()))) {
-                throw new JwtException("Invalid token");
+            boolean verified = signedJWT.verify(verifier);
+            if (!verified || invalidatedTokenRepository.existsById(signedJWT.getJWTClaimsSet().getJWTID().toString())) {
+                throw new JwtException("TOKEN_INVALID");
             }
         } catch (ParseException |  JOSEException e) {
-            throw new RuntimeException(e);
+            throw new JwtException("TOKEN_INVALID", e);
         }
         if (Objects.isNull(nimbusJwtDecoder)) {
-            SecretKeySpec secretKeySpec = new SecretKeySpec(SIGNER_KEY.getBytes(), "HS512");
+            SecretKeySpec secretKeySpec = new SecretKeySpec(ACCESS_SIGNER_KEY.getBytes(), "HS512");
             nimbusJwtDecoder = NimbusJwtDecoder
                     .withSecretKey(secretKeySpec)
                     .macAlgorithm(MacAlgorithm.HS512)

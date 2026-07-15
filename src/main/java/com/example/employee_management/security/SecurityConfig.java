@@ -30,7 +30,7 @@ public class SecurityConfig {
 
     CustomJwtDecoder customJwtDecoder;
 
-    String[] PUBLIC_ENDPOINT_POST = { "/api/v1/auth/logout", "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/user" };
+    String[] PUBLIC_ENDPOINT_POST = { "/api/v1/auth/logout", "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/refresh", "/api/v1/user" };
     String[] PUBLIC_ENDPOINT_GET = {};
 
     @Bean
@@ -49,7 +49,7 @@ public class SecurityConfig {
                                 "/webjars/**"
                         ).permitAll()
 //                        PHÂN QUYỀN CHO CÁC API HỆ THỐNG / BẢO MẬT (Chỉ ADMIN)
-                        .requestMatchers("/api/v1/roles/**").hasRole("ADMIN")
+//                        .requestMatchers("/api/v1/roles/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2

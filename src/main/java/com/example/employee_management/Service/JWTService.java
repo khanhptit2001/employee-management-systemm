@@ -8,6 +8,8 @@ import java.text.ParseException;
 
 public interface JWTService {
     String takeToken();
-    String generateToken(User user);
-    SignedJWT verifyToken(String token) throws ParseException, JOSEException;
+    String generateAccessToken(User user);
+    String generateRefreshToken(User user);
+    SignedJWT verifyAccessToken(String token) throws ParseException, JOSEException;
+    SignedJWT verifyRefreshToken(String token) throws ParseException, JOSEException;
 }

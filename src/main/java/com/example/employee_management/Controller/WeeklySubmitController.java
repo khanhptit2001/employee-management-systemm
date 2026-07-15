@@ -1,5 +1,6 @@
 package com.example.employee_management.Controller;
 
+import com.example.employee_management.DTO.Request.WeeklyRemindRequest;
 import com.example.employee_management.DTO.Request.WeeklySubmitRequest;
 import com.example.employee_management.DTO.Request.WeeklySubmitRejectRequest;
 import com.example.employee_management.DTO.Request.WeeklySubmitUpdateRequest;
@@ -65,5 +66,11 @@ public class WeeklySubmitController {
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<?>> deleteWeeklySubmit(@PathVariable UUID id) {
         return ResponseEntity.ok(ApiResponse.success(200, weeklySubmitService.deleteWeeklySubmit(id), "Xoa weekly submit thanh cong!"));
+    }
+
+    @PostMapping("/remind/{userId}")
+    public ResponseEntity<ApiResponse<?>> remindWeeklySubmit(@Valid @RequestBody WeeklyRemindRequest request) {
+        weeklySubmitService.remindWeeklySubmit(request);
+        return ResponseEntity.ok(ApiResponse.success(200, null, "Da gui nhac nho weekly submit thanh cong!"));
     }
 }

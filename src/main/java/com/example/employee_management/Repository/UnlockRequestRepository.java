@@ -16,10 +16,10 @@ public interface UnlockRequestRepository extends JpaRepository<UnlockRequest, UU
     Optional<UnlockRequest> findByEmployeeIdAndWeeklySubmitId(UUID employeeId, UUID weeklySubmitId);
 
     @Query("""
-    SELECT COUNT(u) > 0 FROM UnlockRequest u 
-    WHERE u.employee.id = :employeeId 
-    AND u.weeklySubmit.id = :weeklySubmitId 
-    AND u.status = 'APPROVED' 
+    SELECT COUNT(u) > 0 FROM UnlockRequest u
+    WHERE u.employee.id = :employeeId
+    AND u.weeklySubmit.id = :weeklySubmitId
+    AND u.status = 'APPROVED'
     AND :now BETWEEN u.openedAt AND u.expiredAt
 """)
     boolean hasValidUnlockKey(UUID employeeId, UUID weeklySubmitId, LocalDateTime now);

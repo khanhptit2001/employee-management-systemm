@@ -26,15 +26,31 @@ public interface WeeklySubmitRepository extends JpaRepository<WeeklySubmit, UUID
     );
 
     Optional<WeeklySubmit> findByEmployeeIdAndStartDateAndEndDate(UUID employeeId, LocalDate startDate,  LocalDate endDate);
-    List<WeeklySubmit> findByEmployeeIdAndIsDeletedFalse(UUID employeeId);
+
+    @Query("""
+    SELECT w
+    FROM WeeklySubmit w
+    WHERE w.isDeleted = false
+    AND w.status != 'NEW'
+    """)
     Page<WeeklySubmit> findAllByIsDeletedFalse(Pageable pageable);
 
     List<WeeklySubmit> findByStatusAndIsDeletedFalse(SubmitStatus status);
 
     Optional<WeeklySubmit> findByIdAndIsDeletedFalse(UUID id);
 
-    List<WeeklySubmit> findByEmployeeIdAndStartDateBetweenAndIsDeletedFalse(UUID employeeId, LocalDate startDate, LocalDate endDate);
-
-    List<WeeklySubmit> findByStartDateBetweenAndIsDeletedFalse(LocalDate startDate, LocalDate endDate);
+    @Query("""
+    SELECT w
+    FROM WeeklySubmit w
+    WHERE w.employee.id = :employeeId
+      AND w.startDate = :startDate
+      AND w.endDate = :endDate
+      AND w.isDeleted = false
+    """)
+    Optional<WeeklySubmit> findByEmployeeAndWeek(
+            @Param("employeeId") UUID employeeId,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
+    );
 }
 

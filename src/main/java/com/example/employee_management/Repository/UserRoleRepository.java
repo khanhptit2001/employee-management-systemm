@@ -12,6 +12,11 @@ import java.util.UUID;
 public interface UserRoleRepository extends JpaRepository<UserRole, UserRoleId> {
     boolean existsById(UserRoleId id);
 
-    @Query("select ur from UserRole ur where ur.user.id = :userId")
+    @Query("""
+        select ur
+        from UserRole ur
+        left join fetch ur.role r
+        where ur.user.id = :userId
+    """)
     List<UserRole> findAllByUserId(@Param("userId") UUID userId);
 }
