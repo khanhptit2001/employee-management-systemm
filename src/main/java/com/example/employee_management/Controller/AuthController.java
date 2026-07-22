@@ -1,5 +1,6 @@
 package com.example.employee_management.Controller;
 
+import com.example.employee_management.Common.anotation.RateLimit;
 import com.example.employee_management.DTO.Request.AuthenticationRequest;
 import com.example.employee_management.DTO.Request.RefreshTokenRequest;
 import com.example.employee_management.DTO.Request.UserCreationRequest;
@@ -39,6 +40,7 @@ public class AuthController {
 
     @SecurityRequirement(name = "bearerAuth")
     @PostMapping("/login")
+    @RateLimit(limit = 5, period = 60)
     public ResponseEntity<ApiResponse<?>> login(@Valid @RequestBody AuthenticationRequest request, HttpServletResponse response) {
         return ResponseEntity.ok(ApiResponse.success(200, authFacadeService.login(request, response), "Dang nhap thanh cong!"));
     }

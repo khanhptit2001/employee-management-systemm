@@ -5,17 +5,18 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: none
     show-sql: true
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
-
+        format_sql: false
 server:
   port: 8080
 
 logging:
   level:
     root: INFO
+    org.flywaydb: DEBUG
     com.example.employee_management: DEBUG # Sửa lại theo package dự án của bạn nếu cần
 

@@ -118,6 +118,7 @@ public class AuthFacadeService {
         return AuthenticationResponse.builder()
                 .accessToken(accessToken)
                 .authenticated(true)
+                .refreshToken(refreshToken)
                 .user(userDetailResponse)
                 .build();
     }

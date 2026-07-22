@@ -55,7 +55,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler (value =MethodArgumentNotValidException.class)
     ResponseEntity<ApiResponse> handlingValidation (MethodArgumentNotValidException exception) {
-        ErrorCode errorCode = ErrorCode.INVALID_KEY;
+        ErrorCode errorCode = ErrorCode.UNCATEGORIZED_EXCEPTION;
         try {
             errorCode = ErrorCode.valueOf(exception.getFieldError().getDefaultMessage());
         } catch (Exception e) {

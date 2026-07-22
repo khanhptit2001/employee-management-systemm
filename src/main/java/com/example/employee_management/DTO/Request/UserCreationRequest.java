@@ -1,5 +1,6 @@
 package com.example.employee_management.DTO.Request;
 
+import com.example.employee_management.validation.annotation.StrongPassword;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -11,7 +12,7 @@ import lombok.*;
 @Builder
 public class UserCreationRequest {
     @NotBlank(message = "PASSWORD_NOT_NULL")
-    @Size(min = 8, message = "PASSWORD_INVALID")
+    @StrongPassword(message = "PASSWORD_INVALID")
     private String password;
 
     @Email(message = "EMAIL_INVALID")

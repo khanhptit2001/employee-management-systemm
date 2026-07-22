@@ -1,6 +1,7 @@
 package com.example.employee_management.Service.impl;
 
 import com.example.employee_management.DTO.Request.PayrollRequest;
+import com.example.employee_management.DTO.Request.PayrollBatchRequest;
 import com.example.employee_management.DTO.Response.PagedResponse;
 import com.example.employee_management.DTO.Response.PayrollResponse;
 import com.example.employee_management.Entity.DailySubmit;
@@ -70,16 +71,49 @@ public class PayrollServiceImpl implements PayrollService {
             throw new AppException(ErrorCode.PAYROLL_EXIST);
         }
 
-        Payroll payroll = buildPayrollSnapshot(request);
+        Payroll payroll = buildPayrollSnapshot(request.getEmployeeId(), request.getMonth(), request.getYear());
         payroll.setPaymentStatus(PayrollStatus.Processing);
         return toResponse(payrollRepository.save(payroll));
     }
 
     @Override
-    public PayrollResponse getPayrollById(UUID id) {
-        Payroll payroll = payrollRepository.findByIdAndIsDeletedFalse(id)
-                .orElseThrow(() -> new AppException(ErrorCode.PAYROLL_NOT_FOUND));
-        return toResponse(payroll);
+    @Transactional
+    public PagedResponse<PayrollResponse> createPayrollForAllEmployees(PayrollBatchRequest request, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<User> employeePage = userRepository.findByIsDeletedFalse(pageable);
+
+        List<PayrollResponse> payrolls = employeePage.getContent().stream()
+                .filter(employee -> employee.getSalaryLevel() != null)
+                .map(employee -> resolveOrCreatePayroll(employee.getId(), request.getMonth(), request.getYear()))
+                .toList();
+
+        return PagedResponse.<PayrollResponse>builder()
+                .content(payrolls)
+                .page(employeePage.getNumber())
+                .size(employeePage.getSize())
+                .totalElements(employeePage.getTotalElements())
+                .totalPages(employeePage.getTotalPages())
+                .last(employeePage.isLast())
+                .build();
+    }
+
+    private PayrollResponse resolveOrCreatePayroll(UUID employeeId, Integer month, Integer year) {
+        return payrollRepository.findByEmployeeIdAndMonthAndYearAndIsDeletedFalse(employeeId, month, year)
+                .map(this::toResponse)
+                .orElseGet(() -> {
+                    Payroll payroll = buildPayrollSnapshot(employeeId, month, year);
+                    payroll.setPaymentStatus(PayrollStatus.Processing);
+                    return toResponse(payrollRepository.save(payroll));
+                });
+    }
+
+    @Override
+    public List<PayrollResponse> getPayrollByUserId(UUID userId) {
+        List<Payroll> payroll = payrollRepository.findByEmployeeIdAndIsDeletedFalse(userId);
+        if (payroll.isEmpty()) {
+            throw new AppException(ErrorCode.PAYROLL_NOT_FOUND);
+        }
+        return payroll.stream().map(this::toResponse).toList();
     }
 
     @Override
@@ -99,7 +133,7 @@ public class PayrollServiceImpl implements PayrollService {
                     throw new AppException(ErrorCode.PAYROLL_EXIST);
                 });
 
-        Payroll recalculated = buildPayrollSnapshot(request);
+        Payroll recalculated = buildPayrollSnapshot(request.getEmployeeId(), request.getMonth(), request.getYear());
         payrollMapper.update(payroll, request);
         payroll.setEmployee(recalculated.getEmployee());
         payroll.setMonth(recalculated.getMonth());
@@ -142,15 +176,15 @@ public class PayrollServiceImpl implements PayrollService {
         return toResponse(payrollRepository.save(payroll));
     }
 
-    private Payroll buildPayrollSnapshot(PayrollRequest request) {
-        User employee = userRepository.findById(request.getEmployeeId())
+    private Payroll buildPayrollSnapshot(UUID employeeId, Integer month, Integer year) {
+        User employee = userRepository.findById(employeeId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
         SalaryLevel salaryLevel = employee.getSalaryLevel();
         if (salaryLevel == null) {
             throw new AppException(ErrorCode.SALARY_LEVEL_NOT_FOUND);
         }
 
-        YearMonth yearMonth = YearMonth.of(request.getYear(), request.getMonth());
+        YearMonth yearMonth = YearMonth.of(year, month);
         LocalDate startDate = yearMonth.atDay(1);
         LocalDate endDate = yearMonth.atEndOfMonth();
         LocalDateTime startTime = startDate.atStartOfDay();
@@ -178,15 +212,15 @@ public class PayrollServiceImpl implements PayrollService {
                 .map(Fine::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        BigDecimal hourlyRateAtTime = salaryLevel.getHourlyRate();
+        BigDecimal hourlyRateAtTime = salaryLevel.getHourlyRate(); // luong 1h
         BigDecimal baseSalaryAtTime = salaryLevel.getBaseSalary() != null ? salaryLevel.getBaseSalary() : BigDecimal.ZERO;
         BigDecimal grossSalary = baseSalaryAtTime.add(hourlyRateAtTime.multiply(totalApprovedHours)).setScale(2, RoundingMode.HALF_UP);
         BigDecimal netSalary = grossSalary.subtract(totalFines).setScale(2, RoundingMode.HALF_UP);
 
         return Payroll.builder()
                 .employee(employee)
-                .month(request.getMonth())
-                .year(request.getYear())
+                .month(month)
+                .year(year)
                 .totalApprovedHours(totalApprovedHours.setScale(2, RoundingMode.HALF_UP))
                 .hourlyRateAtTime(hourlyRateAtTime.setScale(2, RoundingMode.HALF_UP))
                 .baseSalaryAtTime(baseSalaryAtTime.setScale(2, RoundingMode.HALF_UP))

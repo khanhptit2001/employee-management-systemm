@@ -49,9 +49,9 @@ public class RoleServiceImpl implements RoleService {
         }
         List<RoleResponse> roleResponses = rolePage.getContent().stream().map(roleMapper::toRoleResponse).collect(Collectors.toList());
         roleResponses.stream().forEach(roleResponse -> {;
-            RolePermission rolePermission = rolePermissionRepository.findByRoleId(roleResponse.getId());
+            List<RolePermission> rolePermission = rolePermissionRepository.findAllByRoleId(roleResponse.getId());
             if(rolePermission != null) {
-                roleResponse.setAssignedPermissions(Set.of(rolePermission.getPermission().getName()));
+                roleResponse.setAssignedPermissions(rolePermission.stream().map(rp -> rp.getPermission().getName()).collect(Collectors.toSet()));
             } else {
                 roleResponse.setAssignedPermissions(Set.of());
             }

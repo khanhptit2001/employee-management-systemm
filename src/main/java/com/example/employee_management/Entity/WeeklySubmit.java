@@ -53,4 +53,7 @@ public class WeeklySubmit extends BaseEntity{
 
     @Column(name = "is_deleted")
     private boolean isDeleted = false;
+
+    @Version
+    private Integer version;
 }

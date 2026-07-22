@@ -19,6 +19,13 @@ spring:
           auth: true
           starttls:
             enable: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    default-schema: public
+    table: flyway_schema_history
+    baseline-on-migrate: true
+    out-of-order: true
   data:
     redis:
       host: localhost
@@ -34,4 +41,3 @@ jwt:
   refresh_signer_key: W1bP9zN4XnQ4pJ7fR6kD2mL8cS3uT5aV9gH1jK4qR7xY2zC6nF8pT3vB5dL7sU9w
   valid-duration: 3600
   refreshable-duration: 86400
-

@@ -4,6 +4,7 @@ import com.example.employee_management.DTO.Request.UserCreationRequest;
 import com.example.employee_management.DTO.Request.UserUpdateRequest;
 import com.example.employee_management.DTO.Response.UserDetailResponse;
 import com.example.employee_management.DTO.Response.UserResponseBase;
+import com.example.employee_management.DTO.Response.UserResponseFullInfor;
 import com.example.employee_management.Entity.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -29,4 +30,7 @@ public interface UserMapper {
 
     @Mapping(target = "password", ignore = true)
     void update(@MappingTarget User user, UserUpdateRequest request);
+
+    @Mapping(source = "salaryLevel.id", target = "salaryLevel")
+    UserResponseFullInfor toUserResponseFullInfor(User user);
 }

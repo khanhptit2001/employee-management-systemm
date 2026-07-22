@@ -16,6 +16,7 @@ import com.example.employee_management.Repository.UnlockRequestRepository;
 import com.example.employee_management.Repository.UserRepository;
 import com.example.employee_management.Repository.WeeklySubmitRepository;
 import com.example.employee_management.Service.WeeklySubmitService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -154,6 +155,7 @@ public class WeeklySubmitServiceImpl implements WeeklySubmitService {
     }
 
     @Override
+    @Transactional
     public WeeklySubmitResponse approveWeeklySubmit(UUID id) {
         // validate
         WeeklySubmit weeklySubmit = weeklySubmitRepository.findByIdAndIsDeletedFalse(id)
@@ -186,6 +188,7 @@ public class WeeklySubmitServiceImpl implements WeeklySubmitService {
     }
 
     @Override
+    @Transactional
     public WeeklySubmitResponse rejectWeeklySubmit(UUID id, WeeklySubmitRejectRequest request) {
         // validate
         WeeklySubmit weeklySubmit = weeklySubmitRepository.findByIdAndIsDeletedFalse(id)

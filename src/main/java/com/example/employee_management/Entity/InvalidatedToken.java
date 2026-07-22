@@ -12,7 +12,7 @@ import java.util.Date;
 import java.util.UUID;
 
 @Entity
-@Table(name = "Invalidated_token")
+@Table(name = "invalidated_token")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

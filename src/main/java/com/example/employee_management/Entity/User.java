@@ -6,6 +6,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -38,6 +40,16 @@ public class User extends BaseEntity{
     private String phone;
 
     private String avatar;
+
+    private String position;
+
+    private String idCardNumber;
+
+    private String address;
+
+    private String level;
+
+    private LocalDate birthday;
 
     @Enumerated(EnumType.STRING)
     private UserStatus status = UserStatus.Active;

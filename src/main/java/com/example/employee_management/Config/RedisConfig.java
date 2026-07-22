@@ -16,7 +16,6 @@ public class RedisConfig {
     public RedisCacheConfiguration cacheConfiguration() {
         // Sử dụng Builder khép kín của Spring Data Redis 4.x dành cho Jackson 3
         // .enableUnsafeDefaultTyping() sẽ tự xử lý ngầm việc cấu hình Validator
-        // để lưu kèm thông tin định danh Class mà không dính lỗi bảo mật của Jackson 3.
         GenericJacksonJsonRedisSerializer jacksonSerializer = GenericJacksonJsonRedisSerializer.builder()
                 .enableUnsafeDefaultTyping()
                 .build();

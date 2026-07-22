@@ -42,9 +42,14 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success(200, userService.getAllUser(page, size, sortBy, sortDir, search), "Lay danh sach nguoi dung thanh cong!"));
     }
 
-    @GetMapping("/{userId}")
+    @GetMapping("/base-infor/{userId}")
     public ResponseEntity<ApiResponse<?>> getUserById(@PathVariable UUID userId) {
-        return ResponseEntity.ok(ApiResponse.success(200, userService.findUser(userId), "Lay thong tin nguoi dung thanh cong!"));
+        return ResponseEntity.ok(ApiResponse.success(200, userService.findUserBaseInfor(userId), "Lay thong tin nguoi dung thanh cong!"));
+    }
+
+    @GetMapping("/infor/{userId}")
+    public ResponseEntity<ApiResponse<?>> getUserInforById(@PathVariable UUID userId) {
+        return ResponseEntity.ok(ApiResponse.success(200, userService.getUserFullInfor(userId), "Lay thong tin nguoi dung thanh cong!"));
     }
 
     @PutMapping("/{userId}")

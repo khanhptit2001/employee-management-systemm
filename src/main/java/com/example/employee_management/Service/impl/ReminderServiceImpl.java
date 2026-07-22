@@ -10,6 +10,7 @@ import jakarta.mail.MessagingException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.context.Context;
 
@@ -21,7 +22,7 @@ import java.util.List;
 public class ReminderServiceImpl implements BaseCronJob {
     private final UserRepository  userRepository;
     private final EmailService emailService;
-
+    private final Environment environment;
     private final ApplicationEventPublisher eventPublisher;
     @Override
     public String getJobKey() {
@@ -31,6 +32,7 @@ public class ReminderServiceImpl implements BaseCronJob {
     @Override
     @Transactional
     public void execute() {
+        System.out.println(">>> JOB CHẠY BỞI PORT: " + environment.getProperty("local.server.port"));
         LocalDate today = LocalDate.now();
         List<User> usersList = userRepository.findEmployeeMissingDailySubmit(today);
         if (usersList.isEmpty()) {

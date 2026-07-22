@@ -13,7 +13,7 @@ public enum ErrorCode {
     INVALID_KEY(9996, "Dau vao khong hop le", HttpStatus.BAD_REQUEST),
     TOKEN_INVALID(9995, "Token khong hop le", HttpStatus.UNAUTHORIZED),
     TOKEN_EXPIRED(9994, "Token da het han", HttpStatus.UNAUTHORIZED),
-
+    TOO_MANY_REQUESTS(9993, "Qua nhieu yeu cau trong thoi gian ngan", HttpStatus.TOO_MANY_REQUESTS),
     // Loi ton tai
     USER_EXIST(1001, "Nguoi dung da ton tai", HttpStatus.CONFLICT),
     USERNAME_EXIST(1002, "Username da ton tai", HttpStatus.CONFLICT),
@@ -29,7 +29,7 @@ public enum ErrorCode {
     // Loi khong hop le
     DISPLAYNAME_INVALID(2001, "Ten hien thi phai toi thieu 10 ky tu", HttpStatus.BAD_REQUEST),
     USERNAME_INVALID(2002, "Username phai toi thieu 10 ky tu", HttpStatus.BAD_REQUEST),
-    PASSWORD_INVALID(2003, "Password phai toi thieu 8 ky tu", HttpStatus.BAD_REQUEST),
+    PASSWORD_INVALID(2003, "Password chua du manh", HttpStatus.BAD_REQUEST),
     EMAIL_INVALID(2004, "Email khong hop le", HttpStatus.BAD_REQUEST),
     PAGE_SIZE_INVALID(1015, "Page size phai lon hon 0", HttpStatus.BAD_REQUEST),
     PAGE_INDEX_INVALID(1016, "Page index phai lon hon hoac bang 0", HttpStatus.BAD_REQUEST),

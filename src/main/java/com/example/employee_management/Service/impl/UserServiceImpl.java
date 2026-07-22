@@ -3,11 +3,7 @@ package com.example.employee_management.Service.impl;
 import com.example.employee_management.DTO.Request.AssignRolesRequest;
 import com.example.employee_management.DTO.Request.UserCreationRequest;
 import com.example.employee_management.DTO.Request.UserUpdateRequest;
-import com.example.employee_management.DTO.Response.PagedResponse;
-import com.example.employee_management.DTO.Response.UserDetailResponse;
-import com.example.employee_management.DTO.Response.UserResponseBase;
-import com.example.employee_management.DTO.Response.UserRoleDetailResponse;
-import com.example.employee_management.DTO.Response.RoleInfoResponse;
+import com.example.employee_management.DTO.Response.*;
 import com.example.employee_management.Entity.Role;
 import com.example.employee_management.Entity.User;
 import com.example.employee_management.Entity.UserRole;
@@ -89,8 +85,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Cacheable(value = "user:detail", key = "#id")
-    public UserDetailResponse findUser(UUID id) {
-        log.info("chay vao day");
+    public UserDetailResponse findUserBaseInfor(UUID id) {
+        log.info("chay vao findUserBaseInfor");
         User user = userRepository.findById(id).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
         List<UserRole> userRole = userRoleRepository.findAllByUserId(id);
         Set<String> roleName = userRole.stream()
@@ -101,7 +97,11 @@ public class UserServiceImpl implements UserService {
         userDetailResponse.setRoleName(roleName);
         return userDetailResponse;
     }
-
+    @Override
+    public UserResponseFullInfor getUserFullInfor(UUID userId) {
+        User user = userRepository.findById(userId).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+        return userMapper.toUserResponseFullInfor(user);
+    }
     //Lay all user
     @Override
     public PagedResponse<UserDetailResponse> getAllUser(int page, int size, String sortBy, String sortDir, String search) {
@@ -195,7 +195,6 @@ public class UserServiceImpl implements UserService {
     @CacheEvict(value = "user:detail", key = "#userId")
     public void deleteUser(UUID userId) {
         User user = userRepository.findById(userId).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
-        user.setDeleted(true);
-        userRepository.save(user);
+        userRepository.delete(user);
     }
 }
