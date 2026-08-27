@@ -28,8 +28,8 @@ spring:
             enable: true
   data:
     redis:
-      host: localhost
-      port: 6379
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
 
 # Tài khoản admin dùng để test ở local
 username_admin: ${ADMIN_USERNAME}
@@ -41,3 +41,12 @@ jwt:
   refresh_signer_key: ${JWT_REFRESH_SIGNER_KEY:${JWT_SIGNER_KEY}}
   valid-duration: ${JWT_VALID_DURATION}
   refreshable-duration: ${JWT_REFRESH_DURATION}
+
+aws:
+  s3:
+    region: ${AWS_REGION:ap-southeast-1}
+    access-key-id: ${AWS_ACCESS_KEY_ID}
+    secret-access-key: ${AWS_SECRET_ACCESS_KEY}
+    bucket-name: ${AWS_S3_BUCKET_NAME}
+    # Giới hạn file 20MB
+    max-file-size-bytes: 20971520

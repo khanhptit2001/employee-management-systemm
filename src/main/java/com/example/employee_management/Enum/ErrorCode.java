@@ -55,6 +55,7 @@ public enum ErrorCode {
     WEEKLY_SUBMIT_NOT_FOUND(4006, "Khong tim thay Weekly Submit", HttpStatus.NOT_FOUND),
     UNLOCK_REQUEST_NOT_FOUND(4007, "Khong tim thay yeu cau mo khoa", HttpStatus.NOT_FOUND),
     DAILY_SUBMIT_NOT_FOUND(4008, "Khong tim thay daily submit", HttpStatus.NOT_FOUND),
+    ATTACHMENT_NOT_FOUND(4014, "Khong tim thay attachment", HttpStatus.NOT_FOUND),
     FINE_NOT_FOUND(4010, "Khong tim thay Fine", HttpStatus.NOT_FOUND),
     PAYROLL_NOT_FOUND(4011, "Khong tim thay Payroll", HttpStatus.NOT_FOUND),
     SALARY_LEVEL_NOT_FOUND(4012, "Khong tim thay Salary Level", HttpStatus.NOT_FOUND),

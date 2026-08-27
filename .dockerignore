@@ -1,0 +1,10 @@
+.git
+.idea
+.mvn
+.agents
+.codex
+target
+.env
+*.iml
+*.log
+docs

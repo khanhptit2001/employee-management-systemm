@@ -1,8 +1,10 @@
 package com.example.employee_management.Service.impl;
 
+import com.example.employee_management.DTO.Request.CreateUploadUrlRequest;
 import com.example.employee_management.DTO.Request.DailySubmitCreationRequest;
 import com.example.employee_management.DTO.Request.DailySubmitSearchRequest;
 import com.example.employee_management.DTO.Request.DailySubmitWeekRequest;
+import com.example.employee_management.DTO.Request.SubmitAttachmentRequest;
 import com.example.employee_management.DTO.Response.DailySubmitResponse;
 import com.example.employee_management.DTO.Response.WeeklyTimeSheetResponse;
 import com.example.employee_management.Entity.*;
@@ -15,6 +17,7 @@ import com.example.employee_management.Service.AuthService;
 import com.example.employee_management.Service.DailySubmitService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PathVariable;
 
 import java.math.BigDecimal;
@@ -40,9 +43,11 @@ public class DailySubmitServiceImpl implements DailySubmitService {
     private final ProjectRepository projectRepository;
     private final WeeklySubmitRepository weeklySubmitRepository;
     private final UnlockRequestRepository unlockRequestRepository;
+    private final SubmitAttachmentRepository submitAttachmentRepository;
     private final DailyMapper dailyMapper;
     private final AuthService authService;
     @Override
+    @Transactional
     public DailySubmitResponse createSubmit(DailySubmitCreationRequest request) {
         // validate
         User employee = userRepository.findById(request.getEmployeeId()).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
@@ -93,6 +98,7 @@ public class DailySubmitServiceImpl implements DailySubmitService {
                 .status(SubmitStatus.NEW)
                 .build();
         dailySubmitRepository.save(dailySubmit);
+        saveAttachments(dailySubmit, request.getAttachments());
         // cap nhat so gio
 //        weeklySubmit.setTotalHours(weeklySubmit.getTotalHours().add(request.getHoursWorked()));
         weeklySubmitRepository.save(weeklySubmit);
@@ -102,6 +108,7 @@ public class DailySubmitServiceImpl implements DailySubmitService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<DailySubmitResponse> getDailySubmitsByEmployeeAndDate(DailySubmitSearchRequest request) {
         LocalDate date = request.getDate();
         String userId = authService.getCurrentUserId();
@@ -110,6 +117,7 @@ public class DailySubmitServiceImpl implements DailySubmitService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public WeeklyTimeSheetResponse getWeeklyTimeSheet(DailySubmitWeekRequest request) {
         String userId = (request.getEmployeeId() != null )?(request.getEmployeeId().toString()):authService.getCurrentUserId();
         LocalDate startDate = request.getStartDate();
@@ -145,6 +153,7 @@ public class DailySubmitServiceImpl implements DailySubmitService {
     }
 
     @Override
+    @Transactional
     public DailySubmitResponse updateDailySubmit(UUID dailySubmitId, DailySubmitCreationRequest request) {
         DailySubmit dailySubmitExist = dailySubmitRepository.findById(dailySubmitId).orElseThrow(() -> new AppException(ErrorCode.DAILY_SUBMIT_NOT_FOUND));
         User employee = userRepository.findById(request.getEmployeeId()).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
@@ -180,6 +189,7 @@ public class DailySubmitServiceImpl implements DailySubmitService {
         dailySubmitExist.setWorkType(request.getWorkType());
         dailySubmitExist.setStatus(SubmitStatus.NEW);
         dailySubmitRepository.save(dailySubmitExist);
+        saveAttachments(dailySubmitExist, request.getAttachments());
 
         return dailyMapper.toDailySubmitResponse(dailySubmitExist);
     }
@@ -191,5 +201,26 @@ public class DailySubmitServiceImpl implements DailySubmitService {
         );
         dailySubmitRepository.deleteById(dailySubmitId);
         return dailyMapper.toDailySubmitResponse(dailySubmitexits);
+    }
+
+    private void saveAttachments(DailySubmit dailySubmit, List<SubmitAttachmentRequest> attachments) {
+        dailySubmit.getAttachments().clear();
+        if (attachments == null || attachments.isEmpty()) {
+            return;
+        }
+
+        List<SubmitAttachment> attachmentEntities = attachments.stream()
+                .map(attachment -> SubmitAttachment.builder()
+                        .fileName(attachment.getFileName())
+                        .fileKey(attachment.getObjectKey())
+                        .fileType(attachment.getContentType())
+                        .fileSize(attachment.getFileSize())
+                        .fileUrl(attachment.getFileUrl())
+                        .submit(dailySubmit)
+                        .build())
+                .toList();
+
+        dailySubmit.getAttachments().addAll(attachmentEntities);
+        submitAttachmentRepository.saveAll(attachmentEntities);
     }
 }

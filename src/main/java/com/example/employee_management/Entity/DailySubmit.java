@@ -10,6 +10,8 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -57,4 +59,8 @@ public class DailySubmit extends BaseEntity{
 
     @Column(name = "is_deleted")
     private boolean isDeleted = false;
+
+    @OneToMany(mappedBy = "submit", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<SubmitAttachment> attachments = new ArrayList<>();
 }
