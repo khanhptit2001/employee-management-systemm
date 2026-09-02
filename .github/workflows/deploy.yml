@@ -11,8 +11,36 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # ====================================================
+  # JOB 1: CHẠY UNIT & INTEGRATION TESTS
+  # ====================================================
+  test:
+    name: Run Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+
+      - name: Grant execute permission for mvnw
+        run: chmod +x mvnw || true
+
+      - name: Run Maven Tests
+        run: mvn clean test -B -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn
+
+  # ====================================================
+  # JOB 2: BUILD & PUSH DOCKER IMAGE
+  # ====================================================
   build-and-push:
     name: Build & Push Docker Image
+    needs: test # BẮT BUỘC: Chỉ chạy khi job test ở trên hoàn thành 100% không lỗi
     runs-on: ubuntu-latest
 
     steps:
@@ -56,12 +84,15 @@ jobs:
           cache-from: type=local,src=/tmp/.buildx-cache
           cache-to: type=local,dest=/tmp/.buildx-cache-new,mode=max
 
-      # Giúp quay vòng cache sạch sẽ, không bị phình to
+      # Xoay vòng cache sạch sẽ
       - name: Move cache
         run: |
           rm -rf /tmp/.buildx-cache
           mv /tmp/.buildx-cache-new /tmp/.buildx-cache
 
+  # ====================================================
+  # JOB 3: DEPLOY LÊN AWS EC2
+  # ====================================================
   deploy:
     name: Deploy to AWS EC2
     needs: build-and-push
@@ -85,7 +116,7 @@ jobs:
             # Tái tạo lại container app mà không làm tắt Redis
             docker compose up -d app
             
-            # Dọn dẹp các images không còn dùng (dangling) để giải phóng đĩa EBS
+            # Dọn dẹp các images dangling cũ để giải phóng dung lượng EBS
             docker image prune -f
             
             echo "--- CẬP NHẬT HOÀN TẤT VÀ HỆ THỐNG ĐANG CHẠY ---"
