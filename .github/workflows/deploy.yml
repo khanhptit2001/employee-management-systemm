@@ -5,14 +5,18 @@ on:
     branches:
       - main
       - master
+  pull_request: # Thêm sự kiện này để PR tự động kích hoạt test
+    branches:
+      - main
+      - master
 
 concurrency:
-  group: production-deploy
-  cancel-in-progress: false
+  group: production-deploy-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   # ====================================================
-  # JOB 1: CHẠY UNIT & INTEGRATION TESTS
+  # JOB 1: CHẠY TEST (Chạy cho cả Push VÀ Pull Request)
   # ====================================================
   test:
     name: Run Unit Tests
@@ -37,10 +41,12 @@ jobs:
 
   # ====================================================
   # JOB 2: BUILD & PUSH DOCKER IMAGE
+  # (Chỉ chạy khi đã MERGE vào main, KHÔNG chạy ở PR)
   # ====================================================
   build-and-push:
     name: Build & Push Docker Image
-    needs: test # BẮT BUỘC: Chỉ chạy khi job test ở trên hoàn thành 100% không lỗi
+    needs: test
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     runs-on: ubuntu-latest
 
     steps:
@@ -84,7 +90,6 @@ jobs:
           cache-from: type=local,src=/tmp/.buildx-cache
           cache-to: type=local,dest=/tmp/.buildx-cache-new,mode=max
 
-      # Xoay vòng cache sạch sẽ
       - name: Move cache
         run: |
           rm -rf /tmp/.buildx-cache
@@ -92,10 +97,12 @@ jobs:
 
   # ====================================================
   # JOB 3: DEPLOY LÊN AWS EC2
+  # (Chỉ chạy khi đã MERGE vào main)
   # ====================================================
   deploy:
     name: Deploy to AWS EC2
     needs: build-and-push
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     runs-on: ubuntu-latest
 
     steps:
@@ -109,15 +116,8 @@ jobs:
           script: |
             echo "--- BẮT ĐẦU CẬP NHẬT CONTAINER PRODUCTION ---"
             cd ~/app
-            
-            # Kéo image app mới nhất về
             docker compose pull app
-            
-            # Tái tạo lại container app mà không làm tắt Redis
             docker compose up -d app
-            
-            # Dọn dẹp các images dangling cũ để giải phóng dung lượng EBS
             docker image prune -f
-            
             echo "--- CẬP NHẬT HOÀN TẤT VÀ HỆ THỐNG ĐANG CHẠY ---"
             docker compose ps
