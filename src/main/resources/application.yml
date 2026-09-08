@@ -18,5 +18,6 @@ logging:
   level:
     root: INFO
     org.flywaydb: DEBUG
-    com.example.employee_management: DEBUG # Sửa lại theo package dự án của bạn nếu cần
+    com.example.employee_management: DEBUG
+    org.springframework.security: DEBUG
 
